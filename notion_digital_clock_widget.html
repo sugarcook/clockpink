@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feminine Notion Clock Widget</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg1: #fff6fb;
+      --bg2: #ffeaf4;
+      --bg3: #f8f1ff;
+      --card: rgba(255, 255, 255, 0.72);
+      --card-border: rgba(255, 255, 255, 0.82);
+      --text: #5f4355;
+      --muted: #9c7e92;
+      --accent: #f3b6cf;
+      --accent-2: #d9c2ff;
+      --shadow: 0 20px 60px rgba(209, 164, 188, 0.22);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at top left, rgba(243,182,207,0.45), transparent 35%),
+        radial-gradient(circle at bottom right, rgba(217,194,255,0.38), transparent 30%),
+        linear-gradient(135deg, var(--bg1), var(--bg2) 52%, var(--bg3));
+      font-family: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .widget {
+      width: min(92vw, 430px);
+      aspect-ratio: 1.38 / 1;
+      position: relative;
+      border-radius: 30px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.8), rgba(255,255,255,0.58));
+      border: 1px solid var(--card-border);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      overflow: hidden;
+      padding: 30px;
+    }
+
+    .widget::before,
+    .widget::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .widget::before {
+      width: 220px;
+      height: 220px;
+      top: -85px;
+      right: -50px;
+      background: radial-gradient(circle, rgba(243,182,207,0.40), transparent 68%);
+      filter: blur(8px);
+    }
+
+    .widget::after {
+      width: 180px;
+      height: 180px;
+      bottom: -75px;
+      left: -50px;
+      background: radial-gradient(circle, rgba(217,194,255,0.34), transparent 68%);
+      filter: blur(8px);
+    }
+
+    .sparkle,
+    .sparkle::before,
+    .sparkle::after {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: rgba(255,255,255,0.95);
+      transform: rotate(45deg);
+      border-radius: 2px;
+      opacity: 0.8;
+    }
+
+    .sparkle {
+      top: 24px;
+      right: 28px;
+      box-shadow: 0 0 18px rgba(255,255,255,0.95);
+    }
+
+    .sparkle::before,
+    .sparkle::after {
+      content: "";
+    }
+
+    .sparkle::before {
+      transform: rotate(0deg);
+      left: 0;
+      top: 0;
+    }
+
+    .sparkle::after {
+      width: 4px;
+      height: 4px;
+      right: -18px;
+      bottom: -14px;
+      transform: rotate(45deg);
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .label {
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #9a7188;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.62);
+      border: 1px solid rgba(255,255,255,0.9);
+      box-shadow: 0 8px 24px rgba(228, 188, 210, 0.18);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f7bfd3, #d9c2ff);
+      box-shadow: 0 0 14px rgba(243,182,207,0.8);
+      animation: pulse 2s infinite ease-in-out;
+    }
+
+    .time-wrap {
+      position: relative;
+      z-index: 1;
+      margin-top: 24px;
+    }
+
+    .time {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(64px, 13vw, 100px);
+      line-height: 0.92;
+      letter-spacing: -0.04em;
+      font-weight: 600;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 6px 18px rgba(255,255,255,0.55);
+    }
+
+    .seconds {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.25em;
+      vertical-align: super;
+      margin-left: 0.12em;
+      color: var(--muted);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .divider {
+      margin-top: 12px;
+      width: 84px;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(243,182,207,0.9), rgba(217,194,255,0.85));
+    }
+
+    .date-row {
+      position: absolute;
+      left: 30px;
+      right: 30px;
+      bottom: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 16px;
+      z-index: 1;
+    }
+
+    .date-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .date-label {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .date {
+      font-size: 16px;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .timezone {
+      font-size: 13px;
+      color: var(--muted);
+      text-align: right;
+      line-height: 1.5;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.8; }
+      50% { transform: scale(1.22); opacity: 1; }
+    }
+
+    @media (max-width: 460px) {
+      .widget {
+        width: 100vw;
+        height: 100vh;
+        border-radius: 0;
+        padding: 24px;
+      }
+
+      .date-row {
+        left: 24px;
+        right: 24px;
+        bottom: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section class="widget" aria-label="Feminine digital clock widget">
+    <div class="sparkle"></div>
+
+    <div class="topbar">
+      <div class="label">Soft Time</div>
+      <div class="badge"><span class="dot"></span>Live</div>
+    </div>
+
+    <div class="time-wrap">
+      <div class="time" id="time">00:00<span class="seconds">00</span></div>
+      <div class="divider"></div>
+    </div>
+
+    <div class="date-row">
+      <div class="date-block">
+        <div class="date-label">Today</div>
+        <div class="date" id="date">2026/04/01 Wed</div>
+      </div>
+      <div class="timezone" id="timezone">Asia/Tokyo</div>
+    </div>
+  </section>
+
+  <script>
+    const timeEl = document.getElementById('time');
+    const dateEl = document.getElementById('date');
+    const timezoneEl = document.getElementById('timezone');
+
+    const TIME_ZONE = 'Asia/Tokyo';
+    const LOCALE = 'ja-JP';
+
+    timezoneEl.textContent = TIME_ZONE;
+
+    function updateClock() {
+      const now = new Date();
+
+      const timeFormatter = new Intl.DateTimeFormat(LOCALE, {
+        timeZone: TIME_ZONE,
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false,
+      });
+
+      const dateFormatter = new Intl.DateTimeFormat(LOCALE, {
+        timeZone: TIME_ZONE,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        weekday: 'short',
+      });
+
+      const parts = timeFormatter.formatToParts(now);
+      const hour = parts.find(p => p.type === 'hour')?.value ?? '00';
+      const minute = parts.find(p => p.type === 'minute')?.value ?? '00';
+      const second = parts.find(p => p.type === 'second')?.value ?? '00';
+
+      timeEl.innerHTML = `${hour}:${minute}<span class="seconds">${second}</span>`;
+      dateEl.textContent = dateFormatter.format(now);
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>
